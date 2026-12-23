@@ -1,1 +1,44 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karaoke Party</title><link rel="stylesheet" href="style.css?v=3"><canvas id="fireworks" aria-hidden="true"></canvas><main><small>SILVESTER • KARAOKE</small><h1>Das will ich bei Andi singen!</h1><p>Trag deinen Namen ein und suche den Song, dann abspeichern und für Silvester einsingen :-)</p><label>Dein Name<input id="guest" maxlength="100" placeholder="Name / Duettpartner"></label><form id="search"><input id="query" required placeholder="Song oder Interpret"><button>Suchen</button></form><p id="message" role="status"></p><section id="results"></section><h2>Songspeicher</h2><section id="songs"></section><a href="admin.html">KJ-Bereich</a></main><script type="module" src="app.js"></script><script src="fireworks.js" defer></script></html>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100b20">
+  <title>Silvester-Karaoke bei Andi</title>
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body class="guest-portal">
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <main>
+    <header class="party-hero">
+      <small class="party-date">✦ SILVESTER 2026 / 2027 ✦</small>
+      <div class="party-mic" aria-hidden="true">🎤</div>
+      <h1>Das will ich bei<br class="hero-break"> Andi singen!</h1>
+      <p>Trag deinen Namen ein und suche den Song, dann abspeichern und für Silvester einsingen :-)</p>
+    </header>
+    <section class="search-panel" aria-label="Song suchen">
+      <label for="guest">Wer singt?</label>
+      <input id="guest" maxlength="100" placeholder="Dein Name / Duettpartner" autocomplete="nickname">
+      <label for="query">Was möchtest du singen?</label>
+      <form id="search">
+        <input id="query" required placeholder="Song oder Interpret" type="search">
+        <button type="submit">Suchen</button>
+      </form>
+      <p id="message" role="status"></p>
+    </section>
+    <section id="results" aria-label="Suchergebnisse"></section>
+    <section class="song-library" aria-labelledby="songs-heading">
+      <div class="library-heading">
+        <h2 id="songs-heading">♫ Songspeicher</h2>
+        <span id="song-count" aria-live="polite"></span>
+      </div>
+      <section id="songs" aria-label="Gemeinsame Karaoke-Songs">
+        <p class="empty-songs">Songliste wird geladen …</p>
+      </section>
+    </section>
+    <footer><a href="admin.html">⚙ KJ-Bereich</a></footer>
+  </main>
+  <script type="module" src="app.js?v=4"></script>
+  <script src="fireworks.js" defer></script>
+</body>
+</html>
