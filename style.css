@@ -1,1 +1,18 @@
 *{box-sizing:border-box}body{margin:0;background:#100b20;color:#f5efff;font:16px system-ui}main{max-width:760px;margin:auto;padding:32px 18px}h1{font-size:clamp(32px,7vw,56px);line-height:1.05}small,a{color:#eaa0ff}input,button{font:inherit;border-radius:12px;padding:12px;border:1px solid #695482}input{background:#211932;color:white;min-width:0;width:100%;margin:8px 0}button{background:#a947dc;color:white;cursor:pointer}form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}form input{flex:1;min-width:150px}article{background:#211932;padding:14px;border-radius:14px;margin:12px 0;overflow-wrap:anywhere}article img{width:120px;border-radius:8px;float:left;margin-right:12px}article:after{content:'';display:block;clear:both}article button,article a{margin:8px 8px 0 0}iframe{width:100%;aspect-ratio:16/9;border:0;margin-top:12px}#message{color:#ffd39e}
+
+/* Compact mobile layout */
+@media (max-width: 600px) {
+  main { padding: 20px 12px; }
+  h1 { font-size: 30px; margin: 14px 0; }
+  h2 { font-size: 21px; }
+  main > p { font-size: 14px; line-height: 1.4; }
+  input, button { padding: 9px 10px; font-size: 14px; border-radius: 9px; }
+  #results article { display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 9px; margin: 7px 0; border-radius: 10px; align-items: center; }
+  #results article::after { display: none; }
+  #results article img { grid-column: 1; grid-row: 1 / 3; width: 88px; aspect-ratio: 16 / 9; object-fit: cover; float: none; margin: 0; }
+  #results article > div { grid-column: 2 / 4; font-size: 13px; line-height: 1.3; }
+  #results article button { margin: 0; padding: 7px 3px; font-size: 12px; min-height: 36px; white-space: nowrap; }
+  #results article iframe { grid-column: 1 / -1; margin-top: 4px; }
+  #songs article { padding: 9px; margin: 7px 0; font-size: 13px; }
+  #songs article button, #songs article a { font-size: 12px; margin-top: 5px; }
+}
