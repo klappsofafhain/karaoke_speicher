@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#100b20">
   <title>Silvester-Karaoke bei Andi</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="guest-portal">
   <canvas id="fireworks" aria-hidden="true"></canvas>
@@ -31,6 +31,7 @@
       <div class="library-heading">
         <h2 id="songs-heading">♫ Songspeicher</h2>
         <span id="song-count" aria-live="polite"></span>
+        <button id="songs-more" type="button" aria-controls="songs" hidden></button>
       </div>
       <section id="songs" aria-label="Gemeinsame Karaoke-Songs">
         <p class="empty-songs">Songliste wird geladen …</p>
@@ -38,7 +39,7 @@
     </section>
     <footer><a href="admin.html">⚙ KJ-Bereich</a></footer>
   </main>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=6"></script>
   <script src="fireworks.js" defer></script>
 </body>
 </html>

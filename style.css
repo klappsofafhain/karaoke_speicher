@@ -83,3 +83,77 @@
  .library-heading h2{font-size:22px}
 }
 @media(max-width:340px){.guest-portal #results article{grid-template-columns:60px max-content max-content minmax(0,1fr)}.guest-portal #results article img{width:60px}.guest-portal #results article button{padding:5px 4px;font-size:11px}.party-hero h1{font-size:32px}}
+
+/* Nur der gemeinsame Songspeicher wird kompakter. */
+#songs-more[hidden] {display:none!important}
+@media (max-width:600px), (max-height:500px) and (max-width:950px) and (pointer:coarse) {
+  .guest-portal .song-library {margin-top:13px}
+  .guest-portal .library-heading {
+    position:sticky;top:0;z-index:2;min-height:44px;
+    justify-content:flex-start;gap:0;flex-wrap:wrap;
+    margin:0 -4px 2px;padding:4px;
+    background:linear-gradient(180deg,#100b20 0%,rgba(16,11,32,.99) 88%,rgba(16,11,32,.93));
+    border-radius:10px;
+  }
+  .guest-portal .library-heading h2 {font-size:18px;line-height:1.2}
+  .guest-portal #song-count {margin:0 4px 0 7px;padding:2px 6px;font-size:11px;white-space:nowrap}
+  .guest-portal #songs-more {
+    display:inline-flex;align-items:center;justify-content:center;gap:0;
+    min-height:34px;margin:0 0 0 auto;max-width:100%;
+    padding:4px 11px;font-size:12px;line-height:1.2;
+    border-radius:18px;border:1px solid #b889de7a;
+    color:#f8e6ff;background:#43245d;
+    font-variant-numeric:tabular-nums;touch-action:manipulation;
+  }
+  .guest-portal #songs-more::after {
+    content:"↓";margin-left:6px;line-height:1;font-size:18px;font-family:Arial,sans-serif;font-weight:800;
+  }
+  .guest-portal #songs-more:active {background:#66388b}
+  .guest-portal #songs {grid-template-columns:minmax(0,1fr);gap:5px}
+  .guest-portal #songs .song-tile {
+    border-left:3px solid hsl(var(--song-hue) 72% 67%);
+    padding:3px 6px 3px 9px;min-height:46px;gap:0;border-radius:11px;
+    scroll-margin-top:54px;
+  }
+  .guest-portal #songs .song-art {display:none}
+  .guest-portal #songs .song-info {
+    display:flex;flex-flow:row wrap;align-items:center;align-content:center;
+    position:relative;min-height:38px;min-width:0;
+    gap:2px 0;margin-right:6px;
+  }
+  .guest-portal #songs .song-title {
+    flex:0 0 100%;min-width:0;max-width:100%;font-size:13px;line-height:1.24;
+    white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:700;
+  }
+  .guest-portal #songs .has-long-title {cursor:pointer;touch-action:manipulation}
+  .guest-portal #songs .has-long-title:focus-visible {outline:2px solid #efcbff;outline-offset:1px;border-radius:4px}
+  .guest-portal #songs .has-long-title .song-title {padding-right:14px}
+  .guest-portal #songs .has-long-title::after {
+    content:"";position:absolute;right:3px;top:calc(50% - 12px);
+    width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+    color:hsl(var(--song-hue) 76% 84%);transform:rotate(45deg)
+  }
+  .guest-portal #songs .is-expanded .song-title {white-space:normal;overflow:visible;overflow-wrap:anywhere}
+  .guest-portal #songs .is-expanded::after {top:8px;transform:rotate(225deg)}
+  .guest-portal #songs .song-singer {font-size:12px;line-height:1.25;min-width:0}
+  .guest-portal #songs .sung-label {font-size:11px;line-height:1.2;margin-left:6px}
+  .guest-portal #songs .song-play,.guest-portal #songs .song-remove {
+    flex:0 0 36px;width:36px;height:36px;box-shadow:none;
+    border:0;background:rgba(255,255,255,.085);touch-action:manipulation
+  }
+  .guest-portal #songs .song-play {font-size:0;position:relative}
+  .guest-portal #songs .song-play::after {
+    content:"";position:absolute;top:50%;left:50%;transform:translate(-36%,-50%);
+    border-top:5px solid transparent;border-bottom:5px solid transparent;
+    border-left:8px solid currentColor
+  }
+  .guest-portal #songs .song-remove {font-size:19px;background:transparent;margin-left:4px}
+  .guest-portal footer {padding-top:13px}
+}
+@media (max-width:365px) {
+  .guest-portal .library-heading h2 {font-size:16px}
+  .guest-portal #songs-more {padding:4px 8px;font-size:11px}
+  .guest-portal #song-count {font-size:11px;padding:2px 4px;margin-left:4px}
+  .guest-portal #song-count[data-total] {font-size:0}
+  .guest-portal #song-count[data-total]::after {content:attr(data-total);font-size:11px}
+}
