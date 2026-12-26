@@ -4,50 +4,71 @@ const admin=!!document.querySelector('#login'), $=id=>document.getElementById(id
 const msg=t=>$('message').textContent=t;
 function button(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){msg(e.message)}};return b}
 function check(r){if(r.error)throw r.error;return r.data}
-// Nur für die Farbauswahl. Der angezeigte und der gespeicherte Name bleiben gleich.
+// Eingabe und Anzeige bleiben original. Der einzelne Platzhalter x zählt nur
+// zusammen mit einem Namen als offene Begleitung. "Alex" bleibt "Alex".
 function singerKey(name) {
-  return String(name ?? '').normalize('NFC').trim().toLocaleLowerCase('de-DE')
+  const parts = String(name ?? '').normalize('NFC').trim().toLocaleLowerCase('de-DE')
     .replace(/\s+/gu, ' ')
     .split(/\s*[/&+]\s*|\s+und\s+/u)
-    .map(part => part.trim()).filter(Boolean).sort().join('/');
+    .map(part => part.trim()).filter(Boolean);
+  const known = parts.filter(part => part !== 'x');
+  return known.length ? known.sort().join('/') : (parts[0] || '');
 }
 
-// Feste Farben in Grad auf dem HSL-Farbkreis. Solo und Duett sind getrennt.
+// Feste Farben aus der bisherigen Version.
 const fixedHues = new Map([
-  [singerKey('Andi'), 165],           // bisheriges Grün
-  [singerKey('Kathleen/Alma'), 328],  // Pink
-  [singerKey('Kathleen'), 272],       // Violett
-  [singerKey('Alma'), 43],            // Gold
+  [singerKey('Andi'), 165],
+  [singerKey('Kathleen/Alma'), 328],
+  [singerKey('Kathleen'), 272],
+  [singerKey('Alma'), 43],
 ]);
+
+// Die ersten Farben sind auf den dunklen Kacheln deutlich unterscheidbar.
+// Anschließend verteilen wir neue Farbtöne zwischen den vorhandenen.
+// Der große gelbgrüne bis grüne HSL-Bereich erhält dabei weniger Gewicht.
+const palette = [24, 218.5, 294, 356, 190, 245, 57, 110, 312, 10, 201];
+function extraHue(used) {
+  // Auf dem verkürzten Farbkreis belegen 60° bis 160° nur 25 Einheiten.
+  const scale = hue => hue <= 60 ? hue : hue < 160 ? 60 + (hue-60)/4 : hue-75;
+  const unscale = step => step <= 60 ? step : step < 85 ? 60 + (step-60)*4 : step+75;
+  const steps = used.map(scale).sort((a,b) => a-b);
+  let largest = 0, middle = 0;
+  for (let i=0; i<steps.length; i++) {
+    const gap = (steps[i+1] ?? steps[0]+285) - steps[i];
+    if (gap > largest) {
+      largest = gap;
+      middle = (steps[i]+gap/2) % 285;
+    }
+  }
+  return unscale(middle);
+}
 
 function tileColors(rows) {
   const colors = new Map(fixedHues);
-  const used = [...colors.values()].sort((a,b) => a-b);
-  // Dieselbe Reihenfolge auf allen Geräten, auch bei identischen Zeitstempeln.
-  // Neue Wünsche ändern die Farben der bereits vorhandenen Kacheln nicht.
+  const used = [...colors.values()];
+  // Auf allen Geräten zählt die Reihenfolge der ersten Einträge.
   const ordered = [...rows].sort((a,b) => {
     const time = Date.parse(a.created_at) - Date.parse(b.created_at);
     if (time) return time;
     const left = String(a.id), right = String(b.id);
     return left < right ? -1 : left > right ? 1 : 0;
   });
+  let next = 0;
   for (const song of ordered) {
     const key = singerKey(song.guest);
     if (colors.has(key)) continue;
-    // Mitte der größten noch freien Lücke wählen, auch über 360° hinweg.
-    let index = 0, gap = 0;
-    for (let i=0; i<used.length; i++) {
-      const next = i+1 < used.length ? used[i+1] : used[0]+360;
-      if (next-used[i] > gap) {
-        gap = next-used[i];
-        index = i;
-      }
-    }
-    const hue = (used[index]+gap/2) % 360;
-    used.splice(hue < used[0] ? 0 : index+1, 0, hue);
+    const hue = palette[next++] ?? extraHue(used);
     colors.set(key, hue);
+    used.push(hue);
   }
   return colors;
+}
+
+// YouTube liefert z.B. &#39; für Apostrophe. Nur als Klartext anzeigen.
+function displayTitle(title) {
+  const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",'#39':"'",'#039':"'",'#x27':"'",'#34':'"'};
+  return String(title ?? '').replace(/&(amp|lt|gt|quot|apos|#39|#039|#x27|#34);/gi,
+    (_, key) => entities[key.toLowerCase()]);
 }
 function videoLink(song){
   const a=document.createElement('a');
@@ -71,7 +92,7 @@ async function load(){
     const l=videoLink(s);
     if(admin){
       const t=document.createElement('div');
-      t.textContent=s.guest+' · '+s.title+' · '+s.status;
+      t.textContent=s.guest+' · '+displayTitle(s.title)+' · '+s.status;
       l.textContent='Video öffnen';
       a.append(t,l);
       a.append(button('Entfernen',async()=>{check(await db.from('songs').delete().eq('id',s.id));await load()}));
@@ -82,13 +103,13 @@ async function load(){
       a.style.setProperty('--song-hue',String(colors.get(singerKey(s.guest))));
       const art=document.createElement('div');art.className='song-art';art.textContent='♫';
       const text=document.createElement('div');text.className='song-info';
-      const title=document.createElement('strong');title.className='song-title';title.textContent=s.title;
+      const title=document.createElement('strong');title.className='song-title';title.textContent=displayTitle(s.title);
       const singer=document.createElement('span');singer.className='song-singer';singer.textContent='🎤 '+s.guest;
       text.append(title,singer);
       if(s.status==='gesungen'){const flag=document.createElement('span');flag.className='sung-label';flag.textContent='✓ Gesungen';text.append(flag)}
-      l.className='song-play';l.textContent='▶';l.setAttribute('aria-label','Video öffnen: '+s.title);l.title='Video öffnen';
+      l.className='song-play';l.textContent='▶';l.setAttribute('aria-label','Video öffnen: '+title.textContent);l.title='Video öffnen';
       a.append(art,text,l);
-      if(s.owner===uid){const b=button('×',async()=>{if(!confirm('Diesen Song aus dem Speicher entfernen?'))return;check(await db.from('songs').delete().eq('id',s.id));await load()});b.className='song-remove';b.title='Song entfernen';b.setAttribute('aria-label','Song entfernen: '+s.title);a.append(b)}
+      if(s.owner===uid){const b=button('×',async()=>{if(!confirm('Diesen Song aus dem Speicher entfernen?'))return;check(await db.from('songs').delete().eq('id',s.id));await load()});b.className='song-remove';b.title='Song entfernen';b.setAttribute('aria-label','Song entfernen: '+title.textContent);a.append(b)}
     }
     fragment.append(a);
   }
@@ -104,7 +125,7 @@ async function load(){
   lastRender = snapshot;
 }
 async function run(fn){try{await fn()}catch(e){msg(e.message)}}
-if(admin){$('login').onsubmit=e=>{e.preventDefault();run(async()=>{check(await db.auth.signInWithPassword({email:$('email').value,password:$('password').value}));msg('Angemeldet');await load()})};$('refresh').onclick=()=>run(load);$('logout').onclick=()=>run(async()=>{await db.auth.signOut();$('songs').replaceChildren();msg('Abgemeldet')});run(async()=>{if((await db.auth.getSession()).data.session)await load()})}else{ $('guest').value=localStorage.getItem('karaoke-name')||'';$('guest').oninput=()=>localStorage.setItem('karaoke-name',$('guest').value);let ready=run(async()=>{if(!(await db.auth.getSession()).data.session)check(await db.auth.signInAnonymously());await load()});$('search').onsubmit=e=>{e.preventDefault();run(async()=>{await ready;msg('Suche läuft…');let p=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',maxResults:'10',q:$('query').value+' karaoke',key:YOUTUBE});let r=await fetch('https://www.googleapis.com/youtube/v3/search?'+p);let j=await r.json();if(!r.ok)throw Error(j.error?.message||'Suche fehlgeschlagen');$('results').replaceChildren();for(const v of j.items){let a=document.createElement('article'),i=document.createElement('img'),t=document.createElement('div');i.src=v.snippet.thumbnails.medium.url;i.alt='';i.loading='lazy';t.textContent=v.snippet.title;a.append(i,t,button('Vorschau',()=>{let f=a.querySelector('iframe');if(f){f.remove();return}f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+v.id.videoId;f.allowFullscreen=true;a.append(f)}),button('+ Speichern',async()=>{let guest=$('guest').value.trim();if(!guest)throw Error('Bitte zuerst deinen Namen eingeben.');check(await db.from('songs').insert({guest,title:v.snippet.title,video_id:v.id.videoId}));msg('Song gespeichert');await load()}));$('results').append(a)}msg(j.items.length?'':'Keine Ergebnisse')})}}
+if(admin){$('login').onsubmit=e=>{e.preventDefault();run(async()=>{check(await db.auth.signInWithPassword({email:$('email').value,password:$('password').value}));msg('Angemeldet');await load()})};$('refresh').onclick=()=>run(load);$('logout').onclick=()=>run(async()=>{await db.auth.signOut();$('songs').replaceChildren();msg('Abgemeldet')});run(async()=>{if((await db.auth.getSession()).data.session)await load()})}else{ $('guest').value=localStorage.getItem('karaoke-name')||'';$('guest').oninput=()=>localStorage.setItem('karaoke-name',$('guest').value);let ready=run(async()=>{if(!(await db.auth.getSession()).data.session)check(await db.auth.signInAnonymously());await load()});$('search').onsubmit=e=>{e.preventDefault();run(async()=>{await ready;msg('Suche läuft…');let p=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',maxResults:'10',q:$('query').value+' karaoke',key:YOUTUBE});let r=await fetch('https://www.googleapis.com/youtube/v3/search?'+p);let j=await r.json();if(!r.ok)throw Error(j.error?.message||'Suche fehlgeschlagen');$('results').replaceChildren();for(const v of j.items){let a=document.createElement('article'),i=document.createElement('img'),t=document.createElement('div');i.src=v.snippet.thumbnails.medium.url;i.alt='';i.loading='lazy';t.textContent=displayTitle(v.snippet.title);a.append(i,t,button('Vorschau',()=>{let f=a.querySelector('iframe');if(f){f.remove();return}f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+v.id.videoId;f.allowFullscreen=true;a.append(f)}),button('+ Speichern',async()=>{let guest=$('guest').value.trim();if(!guest)throw Error('Bitte zuerst deinen Namen eingeben.');check(await db.from('songs').insert({guest,title:v.snippet.title,video_id:v.id.videoId}));msg('Song gespeichert');await load()}));$('results').append(a)}msg(j.items.length?'':'Keine Ergebnisse')})}}
 
 if(!admin)setInterval(()=>run(load),15000);
 
